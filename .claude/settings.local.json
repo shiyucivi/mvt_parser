@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cargo doc:*)",
+      "Bash(cargo run:*)",
+      "Bash(curl:*)",
+      "Bash(xxd:*)",
+      "Bash(set:*)",
+      "Bash(where:*)",
+      "Bash(export:*)",
+      "Bash(export PATH=\"C:/Users/76858/AppData/Local/protoc-33.4-win64/bin:$PATH\":*)",
+      "Bash(protoc:*)",
+      "Bash(\"/c/Users/76858/AppData/Local/protoc-33.4-win64/bin/protoc.exe\" --version)",
+      "Bash(cargo clean:*)",
+      "Bash(cargo build:*)"
+    ]
+  }
+}
