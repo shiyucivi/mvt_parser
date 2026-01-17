@@ -5,28 +5,44 @@ use tokio;
 
 #[tokio::main]
 async fn main() {
-    println!("Creating output file...");
     let mut file = fs::File::create("./output/tile.mvt").unwrap();
-    println!("Downloading tile...");
     let tile_data = request_tile("http://api.protomaps.com/tiles/v3/3/7/4.pbf?key=3f97ef373bc7a543").await.unwrap();
-    println!("Downloaded tile successfully!");
     let reader = parse_tile(tile_data).unwrap();
-    println!("Parsed tile successfully!");
 
     // Get layer names
     let layer_names = reader.get_layer_names().unwrap();
     println!("Layers: {:?}", layer_names);
 
-    // Get features for each layer
+    // Create output content
+    let mut output = String::new();
+
+    // Get features for each layer and build output
     for (i, layer_name) in layer_names.iter().enumerate() {
-        file.write_all(layer_name.as_bytes()).unwrap();
-        // if let Ok(features) = reader.get_features(i) {
-        //     println!("  Features count: {}", features.len());
-        //     for (j, feature) in features.iter().enumerate() {
-        //         println!("  Feature {}: id={:?}, has_properties={}", j, feature.id, feature.properties.is_some());
-        //     }
-        // }
+        output.push_str(&format!("Layer {}: {}\n", i, layer_name));
+
+        if let Ok(features) = reader.get_features(i) {
+            output.push_str(&format!("  Features count: {}\n", features.len()));
+
+            for (j, feature) in features.iter().enumerate() {
+                output.push_str(&format!("  Feature {}:\n", j));
+                output.push_str(&format!("    ID: {:?}\n", feature.id.unwrap_or(0)));
+                output.push_str(&format!("    Geometry: {:?}\n", feature.geometry));
+
+                if let Some(props) = &feature.properties {
+                    output.push_str("    Properties:\n");
+                    for (key, value) in props.iter() {
+                        output.push_str(&format!("      {}: {:?}\n", key, value));
+                    }
+                }
+                output.push_str("\n");
+            }
+        }
+        output.push_str("\n");
     }
+
+    // Write to file
+    file.write_all(output.as_bytes()).unwrap();
+    println!("Data written to ./output/tile.mvt");
 }
 
 
